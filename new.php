@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <title>新規作成</title>
 </head>
+
 <body>
   <form action="store.php" method="post">
     <input type="text" name="content">
@@ -11,6 +13,7 @@
   </form>
   <div>
     <a href="index.php">一覧へ戻る</a>
-  </div>  
+  </div>
 </body>
+
 </html>
