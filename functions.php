@@ -32,5 +32,7 @@ function savePostedData($post)
 function getRefererPath()
 {
     $urlArray = parse_url($_SERVER['HTTP_REFERER']);
+    var_dump($_SERVER);
+    exit;
     return $urlArray['path'];
 }

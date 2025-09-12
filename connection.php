@@ -39,7 +39,6 @@ function getTodoTextById($id)
 {
   $dbh = connectPdo();
   $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL AND id =' . $id;
-  // $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL';
   $data = $dbh->query($sql)->fetch();
   return $data['content'];
 }
