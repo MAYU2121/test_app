@@ -4,10 +4,10 @@ require_once('config.php');
 
 function connectPdo()
 {
-  try{
+  try {
     return new PDO(DSN, DB_USER, DB_PASSWORD);
-  }catch(PDOException $e){
-    echo $e->getMessage ();
+  } catch (PDOException $e) {
+    echo $e->getMessage();
     exit();
   }
 }
@@ -16,38 +16,62 @@ connectPdo();
 
 function createTodoData($todoText)
 {
-    $dbh = connectPdo();
-    $sql = 'INSERT INTO todos (content) VALUES ("'. $todoText .'")';
-    $dbh->query($sql);
+  $dbh = connectPdo();
+  $sql = 'INSERT INTO todos (content) VALUES (:todoText)';
+  $stmt = $dbh->prepare($sql);
+  $stmt->bindValue(':todoText', $todoText, PDO::PARAM_STR);
+  $stmt->execute();
 }
 
 function getAllRecords()
 {
-    $dbh = connectPdo();
-    $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL';
-    return $dbh->query($sql)->fetchAll();
+  $dbh = connectPdo();
+  $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL';
+  return $dbh->query($sql)->fetchAll();
 }
 
 function updateTodoData($post)
 {
-  $dbh = connectPdo();
-  $sql = 'UPDATE todos SET content = " ' . $post['content'] . '"WHERE id = ' . $post['id'];
-  $dbh->query($sql);
+    $dbh = connectPdo();
+    $sql = 'UPDATE todos SET content = :todoText WHERE id = :id'; 
+    $stmt = $dbh->prepare($sql); 
+    $stmt->bindValue(':todoText', $post['content'], PDO::PARAM_STR); 
+    $stmt->bindValue(':id', (int) $post['id'], PDO::PARAM_INT); 
+    $stmt->execute(); 
 }
 
+// function getTodoTextById($id)
+// {
+//   $dbh = connectPdo();
+//   $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL AND id =' . $id;
+//   $data = $dbh->query($sql)->fetch();
+//   return $data['content'];
+// }
 function getTodoTextById($id)
 {
   $dbh = connectPdo();
-  $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL AND id =' . $id;
-  // $sql = 'SELECT * FROM todos WHERE deleted_at IS NULL';
-  $data = $dbh->query($sql)->fetch();
+  $sql = 'SELECT content FROM todos WHERE deleted_at IS NULL AND id = :id';
+  $stmt = $dbh->prepare($sql);
+  $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+  $stmt->execute();
+  $data = $stmt->fetch(PDO::FETCH_ASSOC);
   return $data['content'];
 }
 
+// function deleteTodoData($id)
+// {
+//   $dbh = connectPdo();
+//   $now =date('Y-m-d H:i:s');
+//   $sql = 'UPDATE todos SET deleted_at = "'. $now . '" WHERE id = ' . $id;
+//   $dbh->query($sql);
+// }
 function deleteTodoData($id)
 {
   $dbh = connectPdo();
-  $now =date('Y-m-d H:i:s');
-  $sql = 'UPDATE todos SET deleted_at = "'. $now. '" WHERE id = ' . $id;
-  $dbh->query($sql);
+  $now = date('Y-m-d H:i:s');
+  $sql = 'UPDATE todos SET deleted_at = :now WHERE id = :id';
+  $stmt = $dbh->prepare($sql);
+  $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
+  $stmt->bindValue(':now', (int) $id, PDO::PARAM_INT);
+  $stmt->execute();
 }
